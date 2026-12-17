@@ -1,42 +1,45 @@
 # Weather Analytics ELT Pipeline
 
-## Project Overview
-This data engineering project builds an end-to-end ELT (Extract, Load, Transform) pipeline using AWS services to collect, process, and analyze weather data from the NOAA Climate Data Online API. The primary focus is investigating the relationship between precipitation intensity and temperature in Singapore through real-time data analysis.
+Engineered a serverless ELT pipeline on AWS to extract, load, and analyze Singapore weather data.
+
+**Tech:** Python · AWS Lambda · Amazon S3 · Amazon Redshift · Amazon CloudWatch · SQL
+
+## Overview
+
+An end-to-end ELT pipeline that collects daily weather data from the NOAA Climate Data Online API, lands it in S3, loads it into Redshift and models it with SQL. The analysis investigates whether precipitation intensity in Singapore is associated with temperature patterns.
+
+## Key Features
+
+- **Scheduled extraction:** an AWS Lambda function pulls NOAA data daily at 9:00 AM via CloudWatch Events.
+- **Raw data lake:** raw CSV files stored in S3 (`pyh-data-project-bucket/raw_weather/`).
+- **Automated loading:** a Redshift `COPY` command runs daily at 10:00 AM.
+- **SQL modeling:** views join measurements with station and datatype metadata, filter to Singapore Changi Airport, and pivot measures into an analysis-ready dataset.
+- **Metrics:** daily precipitation (mm) and average temperature (°C), plus min/max temperature and wind speed.
 
 ## Architecture
 
-### NOAA API → AWS Lambda → S3 → Redshift
+```
+NOAA API → AWS Lambda → Amazon S3 → Amazon Redshift → SQL views → Analysis
+```
 
-### Data Flow
-1. **Extract**: AWS Lambda function fetches daily weather data from NOAA API (daily at 9:00 AM)
-2. **Load**: Raw data is stored in Amazon S3 buckets
-3. **Transform**: Data is loaded into Amazon Redshift via COPY command (daily at 10:00 AM)
-4. **Analyze**: SQL transformations create views for precipitation and temperature analysis
+1. **Extract:** Lambda fetches daily weather data from the NOAA API.
+2. **Load:** raw data lands in S3, then loads into Redshift with `COPY`.
+3. **Transform:** SQL views model the data for analysis.
+4. **Analyze:** SQL-based correlation analysis of precipitation and temperature.
 
-## Technical Components
+![Precipitation vs temperature](pyh-data-project-image.png)
 
-### Extraction & Loading
-- **Data Source**: NOAA Climate Data Online (CDO) Web API
-- **Parameters**: Temperature (avg, min, max), precipitation, wind speed
-- **Scheduling**: Daily extraction at 9:00 AM using CloudWatch Events
-- **Storage**: Raw CSV files in S3 (`pyh-data-project-bucket/raw_weather/`)
-- **Redshift Loading**: Automated COPY command scheduled daily at 10:00 AM
+## Repository Structure
 
-### Transformation
-- **Data Modeling**: SQL views in Redshift for:
-  - Joining weather measurements with station and datatype metadata
-  - Filtering records for Singapore Changi International Airport
-  - Pivoting measurements to create analysis-ready datasets
-- **Key Metrics**: Daily precipitation (mm) and average temperature (°C)
+```
+├─ Lambda/      # Lambda function that extracts NOAA API data
+├─ Redshift/    # COPY command and SQL transformation views
+├─ S3/          # Extracted sample data
+└─ requirements.txt
+```
 
-### Analysis
-- **Research Question**: Is precipitation intensity associated with temperature patterns?
-- **Approach**: SQL-based correlation analysis to identify weather patterns
-- **Insights**: Testing thesis of precipitation intensity association with temperature
+## Getting Started
 
-![Visualization](pyh-data-project-image.png)
-
-## Repository Contents
-- `/lambda`: AWS Lambda code for extracting NOAA API data
-- `/redshift`: SQL transformation logic
-- `/s3`: Extracted data
+1. Deploy the Lambda function in `Lambda/` with a NOAA CDO API token, and schedule it with CloudWatch Events.
+2. Create the S3 bucket for raw files and a Redshift cluster with access to it.
+3. Run `Redshift/copy.sql` to load the data, then create the views in `weather_base_vw.sql` and `weather_main_vw.sql`.
